@@ -1,0 +1,46 @@
+{
+  "id": "476",
+  "title": "朗读进度高亮",
+  "summary": "段落随演示进度逐词高亮，紫色下划线持续跟进。可以暂停、继续，或点击文字跳到相应位置。",
+  "hint": "点击播放，中途暂停后继续。",
+  "kw": [
+    "阅读进度",
+    "逐词高亮",
+    "朗读"
+  ],
+  "map": [
+    [
+      ">이 글 듣기<",
+      ">收听<"
+    ],
+    [
+      ">좋은 디자인은 눈에 잘 띄지 않습니다. 사람들은 화면이 아니라, 하려던 일을 보니까요.<",
+      ">好的设计不易察觉。人们不会盯着屏幕，只会关注自己要做的事。<"
+    ],
+    [
+      "play: '읽어 주기'",
+      "play: '朗读'"
+    ],
+    [
+      "pause: '일시정지'",
+      "pause: '暂停'"
+    ],
+    [
+      "aria-label=\"읽어 주기\"",
+      "aria-label=\"朗读\""
+    ],
+    [
+      "var parts = tx.textContent.trim().split(/(\\s+)/), words = [], at = 0;",
+      "var text = tx.textContent.trim();\n  var segments = typeof Intl.Segmenter === 'function' ? Array.from(new Intl.Segmenter('zh', { granularity: 'word' }).segment(text), function (s) { return s.segment; }) : Array.from(text);\n  var parts = [], words = [], at = 0;\n  segments.forEach(function (s) { if (parts.length && /^[。！？、；：，]$/.test(s)) parts[parts.length - 2] += s; else parts.push(s, ''); });"
+    ],
+    [
+      "var hangul = (w.match(/[\\uAC00-\\uD7A3]/g) || []).length, latin = (w.match(/[A-Za-z0-9]/g) || []).length;",
+      "var hangul = (w.match(/[\\u3400-\\u9fff]/g) || []).length, latin = (w.match(/[A-Za-z0-9]/g) || []).length;"
+    ],
+    [
+      "var gap = /[.!?]$/.test(w) ? 320 : /[,;:]$/.test(w) ? 150 : 0;",
+      "var gap = /[。！？.!?]$/.test(w) ? 320 : /[，、；：,;:]$/.test(w) ? 150 : 0;"
+    ]
+  ],
+  "demo": {}
+}

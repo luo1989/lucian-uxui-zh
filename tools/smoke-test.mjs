@@ -5,6 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { EXPECTED } from '../src/collections.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const outDir = join(here, '..', 'test-output');
@@ -35,7 +36,7 @@ const pageErrors = [];
 const failedRequests = [];
 const badResponses = [];
 
-const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || 'chrome', headless: true });
+const browser = await chromium.launch({ ...(process.env.PW_EXECUTABLE ? { executablePath: process.env.PW_EXECUTABLE } : { channel: process.env.PW_CHANNEL || 'chrome' }), headless: true });
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], locale: 'zh-CN' });
 const page = await ctx.newPage();
 page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text().slice(0, 300)); });
@@ -68,13 +69,13 @@ const head = await page.evaluate(() => ({
 }));
 add('默认语言为简体中文', head.lang === 'zh-CN', head.lang);
 add('标题为中文', /中文版/.test(head.title), head.title);
-add('meta description 为中文', /400/.test(head.desc) && !/[\uAC00-\uD7A3]/.test(head.desc), head.desc.slice(0, 60));
+add('meta description 为中文', head.desc.includes(String(EXPECTED)) && !/[\uAC00-\uD7A3]/.test(head.desc), head.desc.slice(0, 60));
 add('canonical / og:title 存在', !!head.canonical && !!head.og, head.canonical);
-add('JSON-LD 存在', /CollectionPage/.test(head.ld));
+add('JSON-LD 标明组件总数', JSON.parse(head.ld).mainEntity.numberOfItems === EXPECTED);
 add('静态首屏有组件格子', head.tiles > 0, head.tiles + ' 个');
 add('分类为中文', head.cats.length > 20 && head.cats.every((c) => !/[\uAC00-\uD7A3]/.test(c)), head.cats.slice(0, 6).join(' / '));
 
-/* ---------- 2. 数据完整性：400 个组件的中文覆盖 ---------- */
+/* ---------- 2. 数据完整性：全部组件的中文覆盖 ---------- */
 const coverage = await page.evaluate(() => {
   const HANGUL = /[\u3131-\u318E\uAC00-\uD7A3]/;
   const bad = { noZh: [], hangul: [], emptyTitle: [], prompt: [], code: [] };
@@ -99,14 +100,14 @@ const coverage = await page.evaluate(() => {
   });
   return { n, total: UXG.ITEMS.length, bad };
 });
-add('400 个组件全部有中文', coverage.n === coverage.total && coverage.bad.noZh.length === 0, `${coverage.n}/${coverage.total} 缺 ${coverage.bad.noZh.join(',') || '无'}`);
+add(`${EXPECTED} 个组件全部有中文`, coverage.n === EXPECTED && coverage.total === EXPECTED && coverage.bad.noZh.length === 0, `${coverage.n}/${coverage.total} 缺 ${coverage.bad.noZh.join(',') || '无'}`);
 add('中文标题/说明/代码无韩文残留', coverage.bad.hangul.length === 0, coverage.bad.hangul.slice(0, 8).join(','));
 add('标题/说明/根节点结构完整', coverage.bad.emptyTitle.length === 0, coverage.bad.emptyTitle.slice(0, 8).join(','));
-add('400 条中文提示词结构正确', coverage.bad.prompt.length === 0, coverage.bad.prompt.slice(0, 8).join(','));
-add('400 份代码含 MIT 署名与 style', coverage.bad.code.length === 0, coverage.bad.code.slice(0, 8).join(','));
+add(`${EXPECTED} 条中文提示词结构正确`, coverage.bad.prompt.length === 0, coverage.bad.prompt.slice(0, 8).join(','));
+add(`${EXPECTED} 份代码含 MIT 署名与 style`, coverage.bad.code.length === 0, coverage.bad.code.slice(0, 8).join(','));
 
 /* ---------- 3. 中文搜索 ---------- */
-const QUERIES = ['思考动画', '聊天输入框', '卡片', '侧边栏', '底部弹窗', '加载动画', '液态玻璃', '页面切换'];
+const QUERIES = ['思考动画', '聊天输入框', '卡片', '侧边栏', '底部弹窗', '加载动画', '液态玻璃', '页面切换', 'AI 提示词输入框', '智能体任务步骤'];
 const searchOut = [];
 for (const q of QUERIES) {
   const r = await page.evaluate(async (query) => {
@@ -125,12 +126,21 @@ for (const q of QUERIES) {
 await page.evaluate(() => { const i = document.querySelector('#q'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); });
 await sleep(400);
 const afterClear = await page.evaluate(() => +document.querySelector('#count').textContent);
-add('清空搜索后恢复 400 个', afterClear === 400, afterClear);
+add(`清空搜索后恢复 ${EXPECTED} 个`, afterClear === EXPECTED, afterClear);
+
+const essentials = await page.evaluate(() => {
+  document.querySelector('[data-set="3"]').click();
+  const chosen = +document.querySelector('#count').textContent;
+  const first = document.querySelector('.g-tile .g-cap b').textContent;
+  document.querySelector('[data-set="all"]').click();
+  return { chosen, first };
+});
+add('网站必备合集显示 80 个组件', essentials.chosen === 80 && essentials.first === '401', JSON.stringify(essentials));
 
 /* ---------- 4. 收藏（localStorage + 筛选 + 刷新保留） ---------- */
 await page.evaluate(() => { try { localStorage.removeItem('ux-gallery-favs'); } catch (e) {} });
 await page.reload({ waitUntil: 'load' });
-await page.waitForFunction(() => window.UXG && UXG.ITEMS.length === 400);
+await page.waitForFunction((expected) => window.UXG && UXG.ITEMS.length === expected, EXPECTED);
 const fav1 = await page.evaluate(async () => {
   const tile = document.querySelector('.g-tile');
   const btn = tile.querySelector('.g-fav');
@@ -141,7 +151,7 @@ const fav1 = await page.evaluate(async () => {
 add('点星标收藏并写入 localStorage', fav1.pressed === 'true' && fav1.stored.length === 1, JSON.stringify(fav1.stored) + ' toast=' + fav1.toast);
 add('收藏提示文案为中文', /收藏/.test(fav1.toast), fav1.toast);
 await page.reload({ waitUntil: 'load' });
-await page.waitForFunction(() => window.UXG && UXG.ITEMS.length === 400);
+await page.waitForFunction((expected) => window.UXG && UXG.ITEMS.length === expected, EXPECTED);
 const fav2 = await page.evaluate(async () => {
   const btn = document.querySelector('#fav-only');
   btn.click();
@@ -229,7 +239,7 @@ add('切换到韩文：恢复原版韩文', langRes.ko.lang === 'ko' && /전체/
 add('切回中文正常', langRes.zh.lang === 'zh-CN' && /全部/.test(langRes.zh.cat) && /液态玻璃按钮/.test(langRes.zh.title), `${langRes.zh.cat} · ${langRes.zh.title}`);
 
 /* ---------- 7. 随机抽查 25 个组件：用编号搜索定位 → 网格里真实挂载 ---------- */
-const SAMPLE_IDS = ['001', '003', '005', '012', '018', '026', '033', '041', '056', '063', '072', '088', '095', '101', '120', '137', '150', '166', '188', '201', '230', '267', '300', '355', '399'];
+const SAMPLE_IDS = ['001', '003', '005', '012', '018', '026', '033', '041', '056', '063', '072', '088', '095', '101', '120', '137', '150', '166', '188', '201', '230', '267', '300', '355', '399', '401', '450', '451', '452', '454', '480'];
 const mounted = [];
 for (const id of SAMPLE_IDS) {
   const r = await page.evaluate(async (sid) => {
@@ -258,7 +268,7 @@ for (const id of SAMPLE_IDS) {
     };
   }, id);
   mounted.push(r);
-  add(`抽查 ${id} 挂载 + 交互`, r.hasRoot && r.children > 0 && /ux u\d{3}/.test(r.cls) && r.stillThere && !/ERR:/.test(r.clicked || '') && !r.hangul, `${r.title} · 子节点 ${r.children} · 点击 ${r.clicked || '无可点控件'}`);
+  add(`抽查 ${id} 挂载 + 交互`, r.hasRoot && r.children > 0 && r.cls.split(/\s+/).includes('u' + id) && r.stillThere && !/ERR:/.test(r.clicked || '') && !r.hangul, `${r.title} · 子节点 ${r.children} · 点击 ${r.clicked || '无可点控件'}`);
 }
 await page.evaluate(async () => {
   const input = document.querySelector('#q');
@@ -268,7 +278,7 @@ await page.evaluate(async () => {
 });
 
 /* ---------- 7b. 复制/下载出来的中文代码单独运行：脚本不能因为汉化失效 ---------- */
-const standaloneIds = ['001', '092', '129', '253', '399'];
+const standaloneIds = ['001', '092', '129', '253', '399', '401', '450', '451', '452', '454', '476', '480'];
 const standaloneDocs = await page.evaluate((ids) => ids.map((id) => {
   const it = UXG.ITEMS.find((x) => x.id === id);
   return { id, html: UXG.standaloneOf(it) };
@@ -325,7 +335,7 @@ const mp = await mctx.newPage();
 mp.on('pageerror', (e) => pageErrors.push('mobile: ' + e.message));
 mp.on('console', (m) => { if (m.type() === 'error') consoleErrors.push('mobile: ' + m.text().slice(0, 200)); });
 await mp.goto(url, { waitUntil: 'load' });
-await mp.waitForFunction(() => window.UXG && UXG.ITEMS.length === 400);
+await mp.waitForFunction((expected) => window.UXG && UXG.ITEMS.length === expected, EXPECTED);
 const m = await mp.evaluate(() => {
   const de = document.documentElement;
   return {
