@@ -151,14 +151,14 @@
   var T = {
     ko: {
       docTitle: 'Lucian UX/UI Prompt',
-      docDesc: '바로 눌러 볼 수 있는 UX/UI 요소 400개. 인터페이스 200개와 웹사이트를 만들 때 바로 쓰는 애니메이션 200개를 다크·라이트 테마, 실제 코드, 적용 프롬프트와 함께 제공합니다.',
+      docDesc: '바로 눌러 볼 수 있는 UX/UI 요소 480개. 인터페이스 200개, 애니메이션 200개와 웹사이트 필수 요소 80개를 다크·라이트 테마, 실제 코드, 적용 프롬프트와 함께 제공합니다.',
       skip: '요소 목록으로 건너뛰기',
       brand: 'Lucian UX/UI Prompt, 맨 위로',
       guideBtn: '적용 방법',
       langGroup: '언어',
       h1: 'Lucian UX/UI Prompt', w1: 'Lucian', w2: 'UX/UI', w3: 'Prompt',
       intro: '버튼과 차트부터 업무 화면까지 인터페이스 200개, 그리고 새로 더한 히어로·가격표·장바구니·폼·대시보드처럼 웹사이트를 만들 때 바로 쓰는 애니메이션 200개. 화면에 보이면 스스로 움직이고, 직접 누르면 바로 써 볼 수 있어요. 마음에 들면 프롬프트나 코드로 그대로 가져가세요.',
-      sets: '컬렉션', setAll: '전체', setNew: '애니메이션', setOld: '인터페이스', newBadge: '새로 추가',
+      sets: '컬렉션', setAll: '전체', setEssentials: '필수', setNew: '애니메이션', setOld: '인터페이스', newBadge: '새로 추가',
       count: function (n) { return '<b id="count">' + n + '</b>개'; },
       metaTheme: '다크 · 라이트', metaCode: '코드 포함',
       cats: '분류',
@@ -202,14 +202,14 @@
     },
     en: {
       docTitle: 'Lucian UX/UI Prompt',
-      docDesc: '400 UX/UI elements you can try right away: 200 interfaces plus 200 new animations for building websites, with dark and light themes, working code and a ready-to-use prompt.',
+      docDesc: '480 UX/UI elements you can try right away: 200 interfaces plus 200 website animations and 80 essentials, with dark and light themes, working code and a ready-to-use prompt.',
       skip: 'Skip to the elements',
       brand: 'Lucian UX/UI Prompt, back to top',
       guideBtn: 'How to use',
       langGroup: 'Language',
       h1: 'Lucian UX/UI Prompt', w1: 'Lucian', w2: 'UX/UI', w3: 'Prompt',
       intro: '200 interfaces, from buttons and charts to workflow screens, plus 200 new animated pieces you reach for when building a website: heroes, pricing, carts, forms and dashboards. Each one plays itself when it scrolls into view, and you can take over with a tap. Take the ones you like as a prompt or as code.',
-      sets: 'Collection', setAll: 'All', setNew: 'Animation', setOld: 'Interface', newBadge: 'New',
+      sets: 'Collection', setAll: 'All', setEssentials: 'Essentials', setNew: 'Animation', setOld: 'Interface', newBadge: 'New',
       count: function (n) { return '<b id="count">' + n + '</b> elements'; },
       metaTheme: 'Dark · Light', metaCode: 'Code included',
       cats: 'Categories',
@@ -253,15 +253,15 @@
     },
     // 简体中文：默认语言。所有界面文案、分类、提示词说明都在这里
     zh: {
-      docTitle: 'Lucian UX/UI Prompt 中文版 · 400 个可交互 UX/UI 组件与 AI 提示词',
-      docDesc: '400 个可以直接上手试的 UX/UI 组件：200 个界面组件，加上 200 个做网站时随手就能用的动画。全部提供深色/浅色主题、可运行代码，以及一键复制的中文 AI 提示词。',
+      docTitle: 'Lucian UX/UI Prompt 中文版 · 480 个可交互 UX/UI 组件与 AI 提示词',
+      docDesc: '480 个可以直接上手试的 UX/UI 组件：200 个界面组件、200 个动效和 80 个网站必备组件。全部提供深色/浅色主题、可运行代码，以及一键复制的中文 AI 提示词。',
       skip: '跳到组件列表',
       brand: 'Lucian UX/UI Prompt，回到顶部',
       guideBtn: '使用方法',
       langGroup: '语言',
       h1: 'Lucian UX/UI Prompt', w1: 'Lucian', w2: 'UX/UI', w3: 'Prompt',
-      intro: '从按钮、图表到工作流界面，200 个界面组件；再加上做网站时随手就能用的 200 个动画：首屏、价格表、购物车、表单、仪表盘。滚动到眼前时会自己演示，也可以直接上手操作。看中了就把提示词或代码带走。',
-      sets: '合集', setAll: '全部', setNew: '动画', setOld: '界面', newBadge: '新增',
+      intro: '从登录、结账到 AI 对话，80 个网站必备组件；另有 200 个界面组件和 200 个网页动效。滚动到眼前就会演示，也可以直接上手。看中了就把提示词或代码带走。',
+      sets: '合集', setAll: '全部', setEssentials: '网站必备', setNew: '动画', setOld: '界面', newBadge: '新增',
       count: function (n) { return '<b id="count">' + n + '</b> 个'; },
       metaTheme: '深色 · 浅色', metaCode: '附代码',
       cats: '分类',
@@ -954,7 +954,7 @@
   /* ---------- 분류·검색 상태 ---------- */
   // 컬렉션: 'all'(새 애니메이션 200개를 먼저, 이어서 인터페이스 200개), '2'(애니메이션), '1'(인터페이스)
   var SET_KEY = 'ux-gallery-set';
-  var activeSet = (function () { var s = store.get(SET_KEY); return s === '1' || s === '2' ? s : 'all'; })();
+  var activeSet = (function () { var s = store.get(SET_KEY); return s === '1' || s === '2' || s === '3' ? s : 'all'; })();
   var inSet = function (it) { return activeSet === 'all' || String(it.set || 1) === activeSet; };
   // 전체 순서: 새로 더한 컬렉션을 먼저 보여 주고, 같은 컬렉션 안에서는 정해 둔 순서(rank), 없으면 번호 순입니다
   var rankOf = function (i) { return ITEMS[i].rank == null ? 1e9 : ITEMS[i].rank; };
@@ -972,7 +972,7 @@
     var body = [it.summary, en.summary || '', zh.summary || '', zh.hint || '', it.category].join(' ').toLowerCase();
     return {
       id: it.id, t: title, k: kw, b: body,
-      all: (it.id + ' ' + title + ' ' + kw + ' ' + body + (it.set === 2 ? ' new 애니메이션 animation 动画 动效' : '')).toLowerCase()
+      all: (it.id + ' ' + title + ' ' + kw + ' ' + body + (it.set === 2 ? ' 애니메이션 animation 动画 动效' : it.set === 3 ? ' new 필수 essentials 网站必备' : '')).toLowerCase()
     };
   });
   var CJK = /[\u3400-\u9fff]/;
@@ -1087,7 +1087,7 @@
     el.innerHTML =
       '<button class="g-open" type="button" tabindex="-1" aria-hidden="true" data-open="' + slot.e.i + '"></button>' +
       '<div class="g-stage"><div class="g-fit' + (it.fluid ? ' is-fluid' : '') + '"></div></div>' +
-      '<p class="g-cap"><b>' + it.id + '</b>' + (it.set === 2 ? '<em class="g-new" aria-hidden="true">NEW</em>' : '') + '<span></span></p>' +
+      '<p class="g-cap"><b>' + it.id + '</b>' + (it.set === 3 ? '<em class="g-new" aria-hidden="true">NEW</em>' : '') + '<span></span></p>' +
       '<button class="g-fav" type="button" data-fav="' + it.id + '">' + ICON.star + '</button>' +
       '<button class="g-exp" type="button" data-open="' + slot.e.i + '">' + ICON.open + '</button>';
     tileText(el, it);
@@ -1603,7 +1603,7 @@
     var c = loc(it);
     s.setAttribute('aria-label', it.id + ' ' + c.title);
     $('.g-slide-meta', s).innerHTML =
-      '<p class="g-slide-kick"><b>' + it.id + '</b> · ' + esc(c.category) + (it.set === 2 ? ' <em class="g-new">NEW</em>' : '') + '</p>' +
+      '<p class="g-slide-kick"><b>' + it.id + '</b> · ' + esc(c.category) + (it.set === 3 ? ' <em class="g-new">NEW</em>' : '') + '</p>' +
       '<h2 class="g-slide-t">' + esc(c.title) + '</h2>' +
       '<p class="g-slide-s">' + esc(c.summary) + '</p>' +
       (c.hint ? '<p class="g-slide-hint">' + ICON.hand + '<span>' + esc(c.hint) + '</span></p>' : '');

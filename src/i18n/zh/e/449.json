@@ -1,0 +1,29 @@
+{
+  "id": "449",
+  "title": "分页导航",
+  "summary": "选中胶囊会跳到新页码，数字和省略号随页码范围滚动替换。固定七个槽位以避免宽度跳动。",
+  "hint": "点击下一页和不同页码。",
+  "kw": [
+    "分页器",
+    "页码"
+  ],
+  "map": [
+    [
+      "aria-label=\"페이지\"",
+      "aria-label=\"分页\""
+    ],
+    [
+      "aria-label=\"이전 페이지\"",
+      "aria-label=\"上一页\""
+    ],
+    [
+      "aria-label=\"다음 페이지\"",
+      "aria-label=\"下一页\""
+    ],
+    [
+      "page: function (n) { return n + '페이지'; }",
+      "page: function (n) { return '第 ' + n + ' 页'; }"
+    ]
+  ],
+  "demo": {}
+}

@@ -1,0 +1,34 @@
+{
+  "id": "446",
+  "title": "评分汇总",
+  "summary": "平均分滚动到 4.6，星级和分布条依次填充。悬停某条时，百分比变成对应的评价数。",
+  "hint": "把指针移到评分条上。",
+  "kw": [
+    "星级",
+    "用户评分",
+    "评论分布"
+  ],
+  "map": [
+    [
+      ">리뷰 1,284개<",
+      ">1,284 条评价<"
+    ],
+    [
+      "aria-label=\"별점 분포\"",
+      "aria-label=\"评分分布\""
+    ],
+    [
+      "avg: '5점 만점에 4.6점'",
+      "avg: '评分 4.6，满分 5 分'"
+    ],
+    [
+      "row: function (s, n, p) { return s + '점 ' + n + '개, ' + p + '%'; }",
+      "row: function (s, n, p) { return s + ' 星：' + n + ' 条评价，占 ' + p + '%'; }"
+    ],
+    [
+      "cnt: function (n) { return n.toLocaleString('ko-KR') + '개'; }",
+      "cnt: function (n) { return n.toLocaleString('zh-CN'); }"
+    ]
+  ],
+  "demo": {}
+}

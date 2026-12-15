@@ -1,6 +1,6 @@
 # Lucian UX/UI Prompt · 简体中文版
 
-> 400 个可以直接上手试的 UX/UI 组件：200 个界面组件，加上 200 个做网站时随手就能用的动画。
+> 480 个可以直接上手试的 UX/UI 组件：200 个界面组件、200 个动效和 80 个网站必备组件。
 > 每个组件都能现场试玩，然后作为 **AI 提示词** 或 **可运行代码** 带走。
 > 本仓库是基于 [Seokwoooo/lucian-uxui-prompt](https://github.com/Seokwoooo/lucian-uxui-prompt)（MIT）构建的**简体中文版**，默认中文，保留英文 / 韩文切换。
 
@@ -12,7 +12,7 @@
 
 | 项目 | 说明 |
 |---|---|
-| 完整汉化 | 400 个组件的名称、说明、操作提示、界面文案、AI 提示词全部为简体中文 |
+| 完整汉化 | 480 个组件的名称、说明、操作提示、界面文案、AI 提示词全部为简体中文 |
 | 中文搜索 | 支持中文名称、说明、分类、标签、关键词映射与同义词（如「思考动画」「液态玻璃」「底部弹窗」） |
 | 收藏 | 浏览器本地存储（localStorage），无需账号；可按收藏筛选 |
 | 复制 | 一键复制中文提示词 / 原始代码；中文提示词内嵌完整可运行代码 |
@@ -31,7 +31,7 @@ npm run site                # 生成 Cloudflare Pages 部署目录 dist/
 npm run serve               # 本地预览 dist/
 ```
 
-- 源码：`src/elements/NNN-slug.html`（400 个组件，编号与上游一致）
+- 源码：`src/elements/NNN-slug.html`（480 个组件，编号与上游一致）
 - 中文语言包：`src/i18n/zh/e/NNN.json`（标题/说明/提示/关键词/代码字符串映射）
 - 界面文案：`src/gallery/gallery.js` 的 `T.zh`、`CAT_ZH`、`ZH_ALIAS`、`GUIDE.zh`
 - 构建产物：`dist/index.html`（单文件，约 3.7 MB，gzip 后约 1 MB）
@@ -40,7 +40,7 @@ npm run serve               # 本地预览 dist/
 
 ```
 src/
-  elements/            400 个组件源码（与上游一致，未改动）
+  elements/            480 个组件源码（编号沿用上游）
   gallery/             画廊外壳：index.html / gallery.css / gallery.js / i18n-core.js
   i18n/zh/e/           简体中文语言包（每个组件一个 JSON）
   tokens.css           主题令牌（--ux-*）
@@ -75,7 +75,7 @@ npm run site
 npm test                     # 需要本机安装 Google Chrome；会跑桌面 + 移动端真实浏览器测试
 ```
 
-`tools/smoke-test.mjs` 会检查：默认中文、400 个组件的中文覆盖、中文搜索关键词、收藏持久化、
+`tools/smoke-test.mjs` 会检查：默认中文、480 个组件的中文覆盖、中文搜索关键词、收藏持久化、
 复制提示词/代码、三语切换、25 个组件的挂载与交互、下载代码独立运行、移动端布局、控制台异常与资源 404。
 
 **线上实测 78 项全部通过**，详细记录（含构建体积、平台限制核对、搜索命中样例、未验证事项）见

@@ -1,6 +1,6 @@
 // lucianLabs UI 요소 갤러리 빌드
 // 실행: node prompt-uxui/src/build.mjs
-// 입력: src/tokens.css, src/elements/NNN-slug.html (요소 400개: 001~200 인터페이스, 201~400 애니메이션), src/gallery/{index.html,gallery.css,gallery.js,i18n-core.js}
+// 입력: src/tokens.css, src/elements/NNN-slug.html (001–200 interface, 201–400 motion, 401–480 essentials), src/gallery/{index.html,gallery.css,gallery.js,i18n-core.js}
 // 요소 파일 머리: <!-- @meta {...} --> 필수, <!-- @demo [...] --> 자동 재생 시연, <!-- @en {...} --> 영어 제목·설명·번역 목록
 // 출력: prompt-uxui/prompt-uxui-lab/index.html (단일 파일, 모든 코드를 인라인으로 포함)
 //
@@ -11,6 +11,7 @@
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { COLLECTIONS, EXPECTED, setOf } from './collections.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const elDir = join(here, 'elements');
@@ -56,9 +57,6 @@ const CATEGORIES = {
 };
 const ALIAS = { '메뉴·내비': '메뉴·탭', '탭': '메뉴·탭' };
 const SHAPES = ['square', 'tall'];
-const EXPECTED = 400;
-// 컬렉션: 1은 처음 공개한 인터페이스 200개, 2는 새로 더한 애니메이션 200개입니다
-const setOf = (id) => (+id > 200 ? 2 : 1);
 
 const errors = [];
 const warns = [];
@@ -90,10 +88,13 @@ const zhStale = [];
 const files = readdirSync(elDir).filter((f) => /^\d{3}-[a-z0-9-]+\.html$/.test(f)).sort();
 const items = [];
 const seenSlug = new Set();
+const seenId = new Set();
 
 for (const file of files) {
   const id = file.slice(0, 3);
   const slug = file.slice(4, -5);
+  if (seenId.has(id) || +id < 1 || +id > EXPECTED) errors.push(`${file}: duplicate or out-of-range component ID`);
+  seenId.add(id);
   let src = readFileSync(join(elDir, file), 'utf8').replace(/\r\n/g, '\n');
 
   const metaMatch = src.match(/^\s*<!--\s*@meta\s*([\s\S]*?)-->/);
@@ -251,7 +252,10 @@ for (const [set, list] of Object.entries(orderSrc)) {
   if (!process.env.UX_PARTIAL) items.filter((x) => String(x.set) === set && !seen.has(x.id)).forEach((x) => errors.push(`order.json: ${x.id}가 순서에 빠졌습니다`));
 }
 
-// UX_PARTIAL=1 이면 작성 중인 부분 빌드를 허용합니다. 최종 빌드에서는 반드시 400개여야 합니다.
+// UX_PARTIAL=1 only permits work-in-progress builds. Strict builds require each collection.
+if (STRICT) for (const [set, size] of Object.entries(COLLECTIONS)) {
+  if (items.filter((item) => String(item.set) === set).length !== size) errors.push(`Collection ${set}: expected ${size} components`);
+}
 if (!process.env.UX_PARTIAL && items.length !== EXPECTED) errors.push(`요소 ${items.length}개 (목표 ${EXPECTED})`);
 if (warns.length) console.warn('참고:\n' + warns.map((w) => ' - ' + w).join('\n'));
 if (errors.length) {
@@ -280,6 +284,7 @@ const page = galleryHtml
   .replace('/*@GALLERY_JS@*/', () => galleryJs)
   .replace('/*@TOKENS@*/', () => tokens)
   .replace(/__SITE_URL__/g, () => siteUrl)
+  .replace(/__COMPONENT_TOTAL__/g, () => String(items.length))
   .replace('__UX_DATA__', () => data);
 
 mkdirSync(outDir, { recursive: true });
